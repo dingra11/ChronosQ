@@ -1,0 +1,90 @@
+{
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.16",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "build_flags": "-std=c++20 -O3 -Wall -Wextra -Wpedantic -pthread (Makefile defaults; verify if overridden)",
+  "method": "In-process serial vs bounded SPSC pipeline; matching only, includes pipeline handoff/thread creation, not network/API latency. Unpinned CPU; noisy shared environment.",
+  "events": 100000,
+  "repeats": 5,
+  "serial_median_events_per_second": 9102684.65479,
+  "spsc_median_events_per_second": 3779859.47238,
+  "runs": [
+    {
+      "events": 100000,
+      "serial_events_per_second": 9763123.19968,
+      "pipeline_events_per_second": 3779859.47238,
+      "serial_ns": 10242624,
+      "pipeline_ns": 26456010,
+      "identical": true,
+      "digest": "17842487597975776865"
+    },
+    {
+      "events": 100000,
+      "serial_events_per_second": 3577198.0809,
+      "pipeline_events_per_second": 3097361.94895,
+      "serial_ns": 27954840,
+      "pipeline_ns": 32285539,
+      "identical": true,
+      "digest": "17842487597975776865"
+    },
+    {
+      "events": 100000,
+      "serial_events_per_second": 4070529.41183,
+      "pipeline_events_per_second": 3126981.52911,
+      "serial_ns": 24566829,
+      "pipeline_ns": 31979722,
+      "identical": true,
+      "digest": "17842487597975776865"
+    },
+    {
+      "events": 100000,
+      "serial_events_per_second": 9417283.899,
+      "pipeline_events_per_second": 5758583.70168,
+      "serial_ns": 10618773,
+      "pipeline_ns": 17365381,
+      "identical": true,
+      "digest": "17842487597975776865"
+    },
+    {
+      "events": 100000,
+      "serial_events_per_second": 9102684.65479,
+      "pipeline_events_per_second": 7374419.71613,
+      "serial_ns": 10985770,
+      "pipeline_ns": 13560389,
+      "identical": true,
+      "digest": "17842487597975776865"
+    }
+  ],
+  "replay": {
+    "summary": {
+      "events": 3000,
+      "trades": 929,
+      "volume": 5142,
+      "rejected": 0,
+      "gaps": 0,
+      "active_orders": 698,
+      "digest": "8605920991569391231",
+      "events_per_second": 5741429.0034,
+      "p50_ns": 90,
+      "p99_ns": 361,
+      "p999_ns": 3756
+    },
+    "validation": {
+      "passed": true,
+      "checks": {
+        "digest": true,
+        "trades": true,
+        "volume": true,
+        "active": true,
+        "gaps": true,
+        "rejected": true
+      },
+      "reference_digest": "8605920991569391231"
+    },
+    "feed": "balanced synthetic, seed=42, 3000 events",
+    "timing_note": "Per-event apply timings include timer overhead, not parsing, IO or API."
+  }
+}

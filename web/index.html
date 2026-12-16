@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ChronosQ — Market Research Terminal</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#replay" aria-label="ChronosQ home"><span class="brand-symbol" aria-hidden="true"><b></b><b></b><b></b></span><span>chronos<span class="brand-q">q</span><span class="brand-dot">.</span></span></a>
+  <nav class="topnav" aria-label="Workspace navigation">
+    <a href="#replay" class="active" data-nav="replay">Replay</a>
+    <a href="#execution" data-nav="execution">Execution lab</a>
+    <a href="#diagnostics" data-nav="diagnostics">Diagnostics</a>
+    <a href="#trades-section" data-nav="trades-section">Executions</a>
+  </nav>
+  <div class="top-actions"><span class="engine-status" id="engineState">Connecting</span><a class="api-link" href="/docs" target="_blank" rel="noopener">API <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="workspace">
+  <aside class="sidebar" aria-label="Replay configuration">
+    <div class="sidebar-title"><h2>Experiment setup</h2><span class="mode-label">RESEARCH</span></div>
+    <form id="config">
+      <fieldset class="setup-group">
+        <legend>Market feed</legend>
+        <label for="source">Data source</label><select id="source"><option value="synthetic">Synthetic event stream</option><option value="csv">Upload CSV</option></select>
+        <div id="fileGroup" hidden><label for="file">Event CSV</label><input type="file" id="file" accept=".csv,text/csv"><a class="sample-link" href="/api/sample" download>Download example feed</a></div>
+        <div id="syntheticGroup">
+          <label for="regime">Liquidity regime</label><select id="regime"><option value="balanced">Balanced</option><option value="volatile">Volatile</option><option value="thin">Thin liquidity</option></select>
+          <div class="field-grid"><div><label for="count">Events</label><input id="count" type="number" min="100" max="10000" value="3000" required></div><div><label for="seed">Seed</label><input id="seed" type="number" min="0" max="2147483647" value="42" required></div></div>
+        </div>
+      </fieldset>
+      <fieldset class="setup-group">
+        <legend>Passive order</legend>
+        <label for="side">Side</label><select id="side"><option value="B">Buy / bid</option><option value="S">Sell / ask</option></select>
+        <div class="field-grid"><div><label for="qty">Quantity</label><input id="qty" type="number" min="1" max="100000" value="12" required></div><div><label for="limit">Limit (ticks)</label><input id="limit" type="number" min="1" max="1000000000" placeholder="Auto"></div></div>
+      </fieldset>
+      <fieldset class="setup-group last">
+        <legend>Execution model</legend>
+        <label for="delays">Arrival delays (µs)</label><input id="delays" value="0, 25, 100, 250, 500" required>
+        <label for="trials">Monte Carlo trials</label><input id="trials" type="number" min="0" max="32" value="16" required>
+      </fieldset>
+      <button id="run" class="button primary" type="submit"><span>Run experiment</span><span aria-hidden="true">→</span></button>
+    </form>
+    <div class="sidebar-tools">
+      <button id="benchmark" class="button secondary" type="button"><span>Run core benchmark</span><span aria-hidden="true">↗</span></button>
+      <button id="download" class="button secondary" type="button" disabled><span>Export analysis</span><span aria-hidden="true">↓</span></button>
+    </div>
+    <div class="sidebar-foot">Simulation only.<br>No live exchange or broker connection.</div>
+  </aside>
+  <main class="main">
+    <section class="research-section" id="replay">
+      <div class="title-row">
+        <div><div class="breadcrumb">Research terminal <span>/</span> Market replay</div><h1>Market replay</h1><p class="description">Order-book reconstruction and latency-aware execution.</p></div>
+        <div class="run-status"><span class="pill" id="validation">Awaiting replay</span><span class="muted small" id="lastRun">No experiment yet</span></div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div class="metric-strip" aria-label="Replay summary">
+        <article class="metric"><span>Events processed</span><strong id="events">—</strong><small id="sourceLabel">Feed</small></article>
+        <article class="metric"><span>Matched trades</span><strong id="trades">—</strong><small id="volume">Matched quantity</small></article>
+        <article class="metric"><span>Core throughput</span><strong id="rate">—</strong><small>events/s · apply only</small></article>
+        <article class="metric"><span>P99 apply latency</span><strong id="p99">—</strong><small id="p50">P50 / P99.9</small></article>
+      </div>
+      <div class="market-grid">
+        <section class="panel market-chart">
+          <div class="panel-head"><div><h2>Best bid &amp; ask</h2><p class="muted">Price in integer ticks · replay time</p></div><div class="legend"><span><i class="bid-dot"></i>Bid</span><span><i class="ask-dot"></i>Ask</span></div></div>
+          <div class="quote-strip">
+            <div><span>Best bid</span><strong class="bid" id="bestBid">—</strong></div>
+            <div><span>Best ask</span><strong class="ask" id="bestAsk">—</strong></div>
+            <div><span>Spread (ticks)</span><strong id="spreadQuote">—</strong></div>
+            <div class="quote-time"><span>Replay point</span><strong id="quoteTime">—</strong></div>
+          </div>
+          <div class="chart-wrap"><canvas id="priceChart" aria-label="Best bid and ask over time"></canvas><div id="chartTooltip" class="chart-tooltip" hidden></div></div>
+          <div class="timeline">
+            <div class="transport" aria-label="Replay controls"><button id="prev" class="icon-button" type="button" title="Previous frame" aria-label="Previous frame" disabled>◀</button><button id="play" class="play-button" type="button" aria-label="Play replay" disabled>▶</button><button id="next" class="icon-button" type="button" title="Next frame" aria-label="Next frame" disabled>▶|</button></div>
+            <input id="cursor" type="range" min="0" max="0" value="0" aria-label="Replay frame" disabled><span id="frame" class="frame">—</span>
+          </div>
+        </section>
+        <section class="panel order-book">
+          <div class="panel-head"><div><h2>Order book</h2><p class="muted">Visible quantity by price</p></div><span class="book-spread" id="spread">—</span></div>
+          <div class="book"><div><div class="book-title bid">BID</div><div class="book-columns"><span>Price</span><span>Size</span></div><div id="bids"></div></div><div><div class="book-title ask">ASK</div><div class="book-columns"><span>Price</span><span>Size</span></div><div id="asks"></div></div></div>
+          <div class="book-foot"><span>Depth</span><span>Up to 10 levels per side</span></div>
+        </section>
+      </div>
+    </section>
+    <section class="research-section" id="execution">
+      <div class="section-title"><div><h2>Execution lab</h2><p class="muted">Shadow fills under different arrival delays and queue assumptions.</p></div><span id="orderLabel" class="order-tag">Passive shadow order</span></div>
+      <div class="research-grid">
+        <section class="panel"><div class="panel-head"><div><h3>Latency sensitivity</h3><p class="muted">Fill ratio across arrival scenarios</p></div><span class="unit-label">FILL %</span></div><canvas id="fillChart" aria-label="Fill ratio by latency"></canvas>
+          <div class="table-scroll"><table><thead><tr><th>Delay (µs)</th><th>Queue ahead</th><th>Filled</th><th>Status</th></tr></thead><tbody id="scenarios"></tbody></table></div>
+        </section>
+        <section class="panel"><div class="panel-head"><div><h3>Latency uncertainty</h3><p class="muted">Conditional on the fixed event stream</p></div><span class="unit-label">MONTE CARLO</span></div>
+          <div class="stat-pair"><div><span>Full-fill fraction</span><strong id="fullFill">—</strong></div><div><span>Mean fill ratio</span><strong id="meanFill">—</strong></div></div><canvas id="scatterChart" aria-label="Monte Carlo latency samples"></canvas>
+          <div class="subhead">Queue uncertainty stress</div><div class="table-scroll"><table><thead><tr><th>Extra ahead</th><th>Filled</th><th>Fill ratio</th></tr></thead><tbody id="queueStress"></tbody></table></div>
+        </section>
+      </div>
+      <p id="limitation" class="method-note">Waiting for simulation.</p>
+    </section>
+    <section class="research-section" id="diagnostics">
+      <div class="section-title"><div><h2>Engine diagnostics</h2><p class="muted">Performance and independent reference validation.</p></div></div>
+      <div class="research-grid">
+        <section class="panel"><div class="panel-head"><div><h3>Core benchmark</h3><p class="muted">Serial vs. SPSC producer-consumer pipeline</p></div></div><div id="benchResults" class="bench">Run a core benchmark from the experiment setup.</div></section>
+        <section class="panel"><div class="panel-head"><div><h3>Integrity checks</h3><p class="muted">C++ replay against the Python reference</p></div></div><div id="checks" class="checks"></div><p id="digest" class="digest"></p></section>
+      </div>
+    </section>
+    <section class="research-section" id="trades-section">
+      <div class="section-title"><div><h2>Executions</h2><p class="muted">Most recent 100 replay trades, newest first.</p></div></div>
+      <section class="panel executions"><div class="table-scroll"><table><thead><tr><th>Sequence</th><th>Aggressor</th><th>Price (ticks)</th><th>Qty</th><th>Maker ID</th><th>Taker ID</th></tr></thead><tbody id="tradeRows"></tbody></table></div></section>
+    </section>
+    <footer><span>ChronosQ / Research terminal</span><span>C++20 · Python reference engine</span></footer>
+  </main>
+</div>
+<script src="/assets/app.js" defer></script>
+</body></html>
