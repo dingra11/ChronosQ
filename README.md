@@ -117,11 +117,6 @@ Or push the source to a new GitHub repository and connect it to a Render Docker 
 
 **Deployment status:** code and HTTP integration tested locally; Docker image build and public Render deployment require a Docker-capable host and the owner's hosting account. No public URL is asserted. The API is a bounded research demo, not a hardened multi-tenant production service. Before public traffic, add host-level rate limits, authentication if private, request size limits at the gateway, monitoring and resource budgeting. No external market data credentials needed for synthetic runs.
 
-## Limitations / honest CV claims
+## Limitations
 
 This is an educational research v1: no live exchange, real market feed adapter, partial cancellation/amend events, hidden-liquidity inference, market-impact response model or performance claims extrapolated to HFT production. `std::map` and `std::list` allocate; no custom arena/SIMD acceleration claimed. Digest is a deterministic state checksum, not cryptographic proof. Benchmark results are host-dependent. Shadow results are counterfactual scenarios under an unchanged observed stream, not realized P&L. For a research claim about real markets, add licensed historical message data, empirical fill labels, an out-of-sample evaluation, and calibration.
-
-Suggested CV bullet (after you review, run and understand the code):
-- Developed a deterministic C++20 order-book replay engine with FIFO matching and bounded SPSC pipeline; validated output against independent Python reference across seeded scenarios.
-- Built latency-aware passive shadow execution and queue-depth sensitivity experiments with reproducible measurements.
-- Report your own p99 and events/s measured on documented hardware; specify what is timed.
